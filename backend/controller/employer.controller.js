@@ -121,18 +121,16 @@ export const postJob = async (req, res) => {
 }
 
 
-//fetch jobs as per the employer who posted them
-export const employerJobs = async (req, res) => {
+//fetch jobs as per the employer who posted it
+export const fetchJobsEmployer = async (req, res) => {
     try {
         const { user } = req;
-        const jobs = await Job.find({
-            employer: user._id
-        });
 
+        const jobs = await Job.find({ employer: user._id });
         if (!jobs) {
             return res.status(404).json({
                 success: false,
-                message: "No jobs found matching this employer"
+                message: "No jobs found"
             });
         }
 
