@@ -1,5 +1,56 @@
+import { useState } from "react";
+import { useSelector } from "react-redux";
+import axios from "axios";
+import toast from "react-hot-toast";
+import { useNavigate } from "react-router-dom";
 
 const JobPost = () => {
+
+    const [jobTitle, setTitle] = useState("");
+    const [location, setLocation] = useState("");
+    const [employmentType, setType] = useState("");
+    const [jobDescription, setDescription] = useState("");
+    const [jobRequirements, setRequirements] = useState("");
+    const [experience, setExperience] = useState("");
+    const [deadline, setDeadline] = useState("");
+    const redirect = useNavigate();
+
+    const [loading, setLoading] = useState(false);
+
+    const backendUrl = useSelector((state) => state.prod.link);
+
+
+    //create job
+    const createJob = async (e) => {
+        e.preventDefault();
+        const jobData = { jobTitle, location, employmentType, jobDescription, jobRequirements, experience, deadline };
+        try {
+            setLoading(true);
+            const response = await axios.post(`${backendUrl}/api/v1/employer/post-jobs`, jobData, {
+                withCredentials: true
+            });
+
+            toast.success(response?.data.message);
+
+            redirect("/employer/jobs");
+
+            setTitle(""),
+                setLocation(""),
+                setType(""),
+                setDescription(""),
+                setRequirements(""),
+                setExperience(""),
+                setDeadline("")
+        }
+        catch (error) {
+            toast.error(error.response?.data.message)
+            setLoading(false);
+        }
+        finally {
+            setLoading(false);
+        }
+    }
+
     return (
         <div className="p-3">
             <div className="mb-4">
@@ -9,7 +60,7 @@ const JobPost = () => {
                 </p>
             </div>
 
-            <form>
+            <form onSubmit={createJob}>
                 <div className="border rounded-3 p-3">
                     <div className="mb-3">
                         <label className="form-label">Job Title</label>
@@ -17,6 +68,8 @@ const JobPost = () => {
                             type="text"
                             className="form-control"
                             placeholder="e.g. Frontend Developer"
+                            value={jobTitle}
+                            onChange={(e) => setTitle(e.target.value)}
                         />
                     </div>
 
@@ -26,12 +79,18 @@ const JobPost = () => {
                             type="text"
                             className="form-control"
                             placeholder="e.g. Nairobi, Kenya"
+                            value={location}
+                            onChange={(e) => setLocation(e.target.value)}
                         />
                     </div>
 
                     <div className="mb-3">
                         <label className="form-label">Employment Type</label>
-                        <select className="form-select">
+                        <select
+                            className="form-select"
+                            value={employmentType}
+                            onChange={(e) => setType(e.target.value)}
+                        >
                             <option value="">Select employment type</option>
                             <option value="Full-time">Full-time</option>
                             <option value="Part-time">Part-time</option>
@@ -47,6 +106,8 @@ const JobPost = () => {
                             className="form-control"
                             rows="4"
                             placeholder="Describe the role and responsibilities..."
+                            value={jobDescription}
+                            onChange={(e) => setDescription(e.target.value)}
                         ></textarea>
                     </div>
 
@@ -56,12 +117,18 @@ const JobPost = () => {
                             className="form-control"
                             rows="4"
                             placeholder="List the required skills and qualifications..."
+                            value={jobRequirements}
+                            onChange={(e) => setRequirements(e.target.value)}
                         ></textarea>
                     </div>
 
                     <div className="mb-3">
                         <label className="form-label">Required Experience</label>
-                        <select className="form-select">
+                        <select
+                            className="form-select"
+                            value={experience}
+                            onChange={(e) => setExperience(e.target.value)}
+                        >
                             <option value="">Select experience level</option>
                             <option value="No experience">No experience</option>
                             <option value="Less than 1 year">Less than 1 year</option>
@@ -76,16 +143,31 @@ const JobPost = () => {
                         <input
                             type="date"
                             className="form-control"
+                            value={deadline}
+                            onChange={(e) => setDeadline(e.target.value)}
                         />
                     </div>
 
-                    <button
-                        type="submit"
-                        className="btn text-white px-4"
-                        style={{ backgroundColor: "#3368A0" }}
-                    >
-                        Publish Job
-                    </button>
+                    {
+                        !loading ? (
+                            <button
+                                type="submit"
+                                className="btn text-white px-4"
+                                style={{ backgroundColor: "#3368A0" }}
+                            >
+                                Publish Job
+                            </button>
+                        ) : (
+                            <button
+                                type="submit"
+                                disabled
+                                className="btn text-white px-4"
+                                style={{ backgroundColor: "#74061e" }}
+                            >
+                                Publishing Job . . .
+                            </button>
+                        )
+                    }
                 </div>
             </form>
         </div>
