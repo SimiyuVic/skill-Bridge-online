@@ -160,4 +160,17 @@ export const avatarChange = async (req, res) => {
             message: "Something went wrong"
         });
     }
+};
+
+//job details for admin, employer and job seeker
+export const jobDetails = async(req, res)=>{
+    try {
+        
+    } catch (error) {
+       // console.log(error);
+       return res.status(500).json({
+        success: false,
+        message: "Something went wrong"
+       });
+    }
 }
