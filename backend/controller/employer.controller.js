@@ -146,5 +146,10 @@ export const fetchJobsEmployer = async (req, res) => {
             message: "Something went wrong"
         });
     }
+};
+
+//edit job, re do
+export const editJob = async(req, res)=>{
+    
 }
 

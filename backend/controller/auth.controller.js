@@ -1,6 +1,7 @@
 import User from "../models/user.model.js";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
+import Job from "../models/job.model.js";
 
 export const loginUser = async (req, res) => {
     try {
@@ -165,7 +166,23 @@ export const avatarChange = async (req, res) => {
 //job details for admin, employer and job seeker
 export const jobDetails = async(req, res)=>{
     try {
-        
+
+        const jobId = req.params.id;
+
+        const jobInfo = await Job.findById(jobId);
+
+        if(!jobInfo){
+            return res.status(404).json({
+                success: false,
+                message: "Job does not exist"
+            });
+        }
+
+        return res.status(200).json({
+            success: true,
+            jobInfo
+        });
+
     } catch (error) {
        // console.log(error);
        return res.status(500).json({

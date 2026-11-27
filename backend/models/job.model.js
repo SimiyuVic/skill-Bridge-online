@@ -31,7 +31,7 @@ const jobSchema = new mongoose.Schema({
         required: true,
         trim: true,
     },
-    experience: {
+    experience: { 
         type: String,
         required: true,
         trim: true,
