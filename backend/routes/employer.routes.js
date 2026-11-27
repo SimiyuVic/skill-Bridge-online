@@ -1,9 +1,11 @@
 import express from "express";
-import { 
-    createEmployer, 
+import {
+    createEmployer,
     fetchJobsEmployer,
-    editJob, 
-    postJob } from "../controller/employer.controller.js";
+    editJob,
+    postJob,
+    deleteJob
+} from "../controller/employer.controller.js";
 import { authMiddleware } from "../middleware/auth.middleware.js";
 
 const router = express.Router();
@@ -28,5 +30,12 @@ router.put("/edit-job/:id",
     authMiddleware.verifyToken,
     authMiddleware.authorizeRole("employer"),
     editJob);
+
+//delete job
+router.delete("/delete-job/:id",
+    authMiddleware.verifyToken,
+    authMiddleware.authorizeRole("emp   loyer"),
+    deleteJob);
+
 
 export default router;

@@ -2,7 +2,7 @@ import axios from "axios";
 import { useSelector } from "react-redux";
 import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
-import { useParams } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 
 const EditJob = () => {
 
@@ -12,6 +12,7 @@ const EditJob = () => {
     const [location, setLocation] = useState("");
     const [jobDescription, setDescription] = useState("");
     const [jobRequirements, setRequirements] = useState("");
+    const redirect = useNavigate();
     //console.log(id);
 
     useEffect(() => {
@@ -30,29 +31,32 @@ const EditJob = () => {
             }
             catch (error) {
                 //console.log(error);
-                toast.error(error.response?.data.message);
+                toast.error(error.response?.data.message || "Cannot fetch jobs");
             }
         }
         fetchJobDetails();
     }, [backendLink]);
 
     //edit jobs
-    const editJob = async(e)=>{
+    const editJob = async (e) => {
         e.preventDefault();
-        const jobData =  { jobTitle, location, jobDescription, jobRequirements};
+        const jobData = { jobTitle, location, jobDescription, jobRequirements };
 
-        try{
-            const response = await axios.put(`${backendLink}/api/v1/employer/edit-job/${id}`,jobData, {
+        try {
+            const response = await axios.put(`${backendLink}/api/v1/employer/edit-job/${id}`, jobData, {
                 withCredentials: true
             });
-            console.log(response);
+
+            redirect("/employer/jobs");
+            toast.success(response?.data.message);
+
         }
-        catch(error){
+        catch (error) {
             //console.log(error);
-            toast.error(error.response?.data.message);
+            toast.error(error.response?.data.message || "Cannot edit job");
         }
     }
-    
+
 
     return (
         <div>
@@ -86,20 +90,20 @@ const EditJob = () => {
                         />
                     </div>
                     <div className="form-field mb-3">
-                        <label  className="form-label">Job Description</label>
-                        <textarea 
-                        className="form-control"  
-                        rows="4"
-                        value={jobDescription}
+                        <label className="form-label">Job Description</label>
+                        <textarea
+                            className="form-control"
+                            rows="10"
+                            value={jobDescription}
                             onChange={(e) => setDescription(e.target.value)}
                         ></textarea>
                     </div>
                     <div className="form-field mb-3">
-                        <label  className="form-label">Job Requirements</label>
-                        <textarea 
-                        className="form-control"  
-                        rows="4"
-                        value={jobRequirements}
+                        <label className="form-label">Job Requirements</label>
+                        <textarea
+                            className="form-control"
+                            rows="10"
+                            value={jobRequirements}
                             onChange={(e) => setRequirements(e.target.value)}
                         ></textarea>
                     </div>

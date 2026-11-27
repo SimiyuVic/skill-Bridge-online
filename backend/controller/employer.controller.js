@@ -148,8 +148,103 @@ export const fetchJobsEmployer = async (req, res) => {
     }
 };
 
-//edit job, re do
-export const editJob = async(req, res)=>{
-    
+//edit job,
+export const editJob = async (req, res) => {
+    try {
+        const jobId = req.params.id;
+
+        if (!jobId) {
+            return res.status(404).json({
+                success: false,
+                message: "Job does not exist"
+            });
+        }
+
+        const { jobTitle, location, jobDescription, jobRequirements } = req.body;
+        //form validation
+        if (!jobTitle || !location || !jobDescription || !jobRequirements) {
+            return res.status(400).json({
+                success: false,
+                message: "All job fields required"
+            });
+        }
+        //update the job
+        const updatedJob = await Job.findByIdAndUpdate(
+            jobId,
+            {
+                $set: {
+                    jobTitle,
+                    location,
+                    jobDescription,
+                    jobRequirements
+                }
+            },
+            {
+                returnDocument: true, //return the modified documents
+                runValidators: true //enforce schema 
+            });
+
+        if (!updatedJob) {
+            return res.status(404).json({
+                success: false,
+                message: "Could not update job or job does not exist"
+            });
+        }
+
+        return res.status(200).json({
+            success: true,
+            message: "Job updated successfully"
+        });
+
+
+
+    }
+    catch (error) {
+        //console.log(error);
+        return res.status(500).json({
+            success: false,
+            message: "Something went wrong"
+        });
+    }
+};
+
+//delete a job
+export const deleteJob = async(req, res)=>{
+    try{
+        const { user } = req;
+        const jobId = req.params.id;
+
+        if (!jobId) {
+            return res.status(404).json({
+                success: false,
+                message: "Job does not exist"
+            });
+        }
+
+        //delete job if the job belongs to logged in employer
+        const deletedJob = await Job.findOneAndDelete({
+            _id: jobId,
+            employer: req.user._id
+        });
+
+        if(!deletedJob){
+            return res.status(404).json({
+                success: false,
+                message: "Job not found or you are not authorized to delete it"
+            });
+        }
+
+        return res.status(200).json({
+            success: true,
+            message: "Job deleted successfully"
+        })
+    }
+    catch(error){
+        //console.log(error);
+        return res.status(500).json({
+            success: false,
+            message: "Something went wrong"
+        });
+    }
 }
 

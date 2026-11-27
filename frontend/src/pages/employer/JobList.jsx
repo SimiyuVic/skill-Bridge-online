@@ -45,13 +45,31 @@ const JobList = () => {
     }, [backendLink]);
 
     // Pay for a job
-    const payJob = async (jobId) => {
-        try {
-            console.log("Job ID:", jobId);
-            //console.log("Employer Phone:", userData?.phone);
+    // const payJob = async (jobId) => {
+    //     try {
+    //         console.log("Job ID:", jobId);
+    //         //console.log("Employer Phone:", userData?.phone);
 
-        } catch (error) {
-            toast.error("Something went wrong");
+    //     } catch (error) {
+    //         toast.error("Something went wrong");
+    //     }
+    // };
+
+    const deleteJob = async (jobId) => {
+        try {
+            const response = await axios.delete(`${backendLink}/api/v1/employer/delete-job/${jobId}`, {
+                withCredentials: true
+            });
+
+            if (response.data.success) {
+                toast.success(response?.data.message);
+
+                // Remove the deleted job from UI
+                setJobs((prevJobs = []) => prevJobs.filter((job) => job._id !== jobId));
+            }
+        }
+        catch (error) {
+            toast.error(error.response?.data.message || "Cannot delete job");
         }
     };
 
@@ -240,6 +258,23 @@ const JobList = () => {
                                             >
                                                 View Job
                                             </Link>
+
+                                            <button
+                                                onClick={
+                                                    () => {
+                                                        const confirmDelete = window.confirm(
+                                                            "Are you sure you want to delete this job? This cation cannot be undone."
+                                                        );
+
+                                                        if(confirmDelete){
+                                                            deleteJob(job._id);
+                                                        }
+                                                    }
+                                                }
+                                                className="btn btn-danger ms-2"
+                                            >
+                                                Delete Job
+                                            </button>
 
                                         </div>
 
