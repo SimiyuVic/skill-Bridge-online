@@ -55,6 +55,24 @@ const JobList = () => {
         }
     };
 
+    //delete job
+    const deleteJob = async (jobId) => {
+        try {
+            const response = await axios.delete(`${backendLink}/api/v1/employer/delete-job/${jobId}`, {
+                withCredentials: true
+            });
+
+            if (response.data.success) {
+                toast.success(response?.data.message);
+
+                // Remove the deleted job from UI
+                setJobs((prevJobs = []) => prevJobs.filter((job) => job._id !== jobId));
+            }
+        } catch (error) {
+            toast.error(error.response?.data.message || "Failed to delete job");
+        }
+    }
+
     const publishedJobs = jobs?.filter(
         (job) => job.paymentStatus === "paid"
     ).length || 0;
@@ -239,6 +257,22 @@ const JobList = () => {
                                             >
                                                 View Job
                                             </Link>
+                                            <button
+                                                className="btn btn-danger ms-2"
+                                                onClick={
+                                                    () => {
+                                                        const confirmDelete = window.confirm(
+                                                            "Are you sure you want to delete this job? This action cannot be undone"
+                                                        );
+
+                                                        if (confirmDelete) {
+                                                            deleteJob(job._id)
+                                                        }
+                                                    }
+                                                }
+                                            >
+                                                Delete Job
+                                            </button>
 
                                         </div>
 

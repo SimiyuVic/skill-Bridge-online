@@ -44,6 +44,7 @@ export async function getAccessToken() {
     );
 
     const data = response.data;
+    console.log(data);
 
     if (!data.access_token) {
       console.error("Daraja authentication error:", data);
