@@ -1,35 +1,30 @@
+
 import axios from "axios";
 import { useState } from "react";
 import toast from "react-hot-toast";
 import { Link, useNavigate } from "react-router-dom";
-import { useSelector, useDispatch } from "react-redux";
-import { authActions } from "../../store/auth.js";
+import { useDispatch, useSelector } from "react-redux";
+import { authActions } from "../../../store/auth";
 
 const Login = () => {
 
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
     const redirect = useNavigate();
-    const [loading, setLoading] = useState(false);
-    const backendLink = useSelector((state)=>state.prod.link);
+    const backendLink = useSelector((state) => state.prod.link);
     const dispatch = useDispatch();
-    //console.log(backendLink);
 
-    const handleLogin = async(e)=>{
+    const userLogin = async (e) => {
         e.preventDefault();
-
-        try
-        {
+        try {
             const userData = { email, password };
-
             const response = await axios.post(`${backendLink}/api/v1/auth/login`, userData, {
                 withCredentials: true
             });
-            //console.log(response.data.user);
 
-            //redirect to the correct dashboard
-            switch(response.data.user)
-            {
+            dispatch(authActions.login());
+            //redirect to specific dashbaord
+            switch (response.data.user) {
                 case "admin":
                     redirect("/admin");
                     break;
@@ -37,21 +32,17 @@ const Login = () => {
                     redirect("/employer");
                     break;
                 case "jobseeker":
-                    redirect("/job-seeker")
+                    redirect("/job-seeker");
                     break;
                 default:
                     redirect("/login");
                     break;
             }
-
-            dispatch(authActions.login()); //tell the systme that the user has logged in
+            //console.log(response.data.user);
             toast.success(response.data.message);
+        } catch (error) {
+            toast.error(error.response.data.message);
         }
-        catch(error)
-        {
-            toast.error(error.response.data.message)
-        }
-
     }
 
     return (
@@ -86,7 +77,7 @@ const Login = () => {
                                     </p>
                                 </div>
 
-                                <form onSubmit={handleLogin}>
+                                <form onSubmit={userLogin}>
                                     <div className="mb-3">
                                         <label htmlFor="email" className="form-label">
                                             Email Address
@@ -98,7 +89,7 @@ const Login = () => {
                                             placeholder="e.g. james@gmail.com"
                                             className="form-control"
                                             value={email}
-                                            onChange={(e)=>setEmail(e.target.value)}
+                                            onChange={(e) => setEmail(e.target.value)}
                                         />
                                     </div>
 
@@ -113,7 +104,7 @@ const Login = () => {
                                             placeholder="Enter your password"
                                             className="form-control"
                                             value={password}
-                                            onChange={(e)=>setPassword(e.target.value)}
+                                            onChange={(e) => setPassword(e.target.value)}
                                         />
                                     </div>
 
@@ -126,22 +117,12 @@ const Login = () => {
                                         </Link>
                                     </div>
 
-                                    {!loading &&
-                                        
-                                        <button
+                                    <button
                                         type="submit"
                                         className="btn btn-primary w-100"
                                     >
                                         Login
-                                    </button>}
-                                    {/* {   
-                                        
-                                        <button onClick={()=>setLoading(true)}
-                                        type="submit"
-                                        className="btn btn-warning w-100"
-                                    >
-                                        Loging In . . .
-                                    </button>} */}
+                                    </button>
 
                                     <div className="text-center mt-4">
                                         <span className="text-muted">

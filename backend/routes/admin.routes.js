@@ -1,25 +1,19 @@
 import express from "express";
-import { allJobs, dashboardData, fetchUsers } from "../controller/admin.controller.js";
+import { dashboardData, fetchUsers } from "../controllers/admin.controller.js";
 import { authMiddleware } from "../middleware/auth.middleware.js";
 
 
 const router = express.Router();
 
-//dashboard data
-router.get("/dashboard",
-    authMiddleware.verifyToken,
-    authMiddleware.authorizeRole("admin"),
-    dashboardData);
-
+//fetch users
 router.get("/all-users",
     authMiddleware.verifyToken,
     authMiddleware.authorizeRole("admin"),
     fetchUsers);
 
-//retrieve all jobs
-router.get("/all-jobs", 
+//dashboard data
+router.get("/dashboard", 
     authMiddleware.verifyToken,
     authMiddleware.authorizeRole("admin"),
-    allJobs);
-
+    dashboardData);
 export default router;

@@ -24,9 +24,7 @@ const AdminEmployer = () => {
                     }
                 );
 
-                console.log(response)
-
-                setEmployer(response?.data?.employers || []);
+                setEmployer(response?.data?.allUsers?.employers || []);
 
             } catch (error) {
 

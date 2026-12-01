@@ -3,41 +3,41 @@ import mongoose from "mongoose";
 const userSchema = new mongoose.Schema({
     fullname: {
         type: String,
-        required: true,
+        required: true,              
         trim: true
-    }, 
-    email:{
+    },
+    email: {
         type: String,
-        required: true,
+        required: true,              
         trim: true,
-        lowercase: true, //VICTOR@GMAIL.COM =>> victor@gmail.com
-        unique: true
+        unique: true,
+        lowercase: true
     },
     phone: {
         type: String,
         required: true,
-        unique: true,
+        unique: true
     },
     location: {
         type: String,
         trim: true
     },
-    password: {
-        type: String,
-        required: true, // try trim later
-        select: false //when the user data will be fetched , password will not be among it
-    },
     avatar: {
         type: String
     },
-    role: {
+    password: {
         type: String,
         required: true,
+        trim: true,
+        select: false
+    },
+    role: {
+        type: String,
         enum: ["admin", "employer", "jobseeker"],
         default: "jobseeker"
     }
 }, { timestamps: true });
 
-const User = mongoose.model("User", userSchema); //users
+const User = mongoose.model("User", userSchema); 
 
 export default User;

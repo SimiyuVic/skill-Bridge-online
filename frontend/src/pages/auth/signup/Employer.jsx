@@ -2,9 +2,7 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import axios from "axios";
 import toast from "react-hot-toast";
-import { useSelector } from "react-redux";
-
-
+import {  useSelector } from "react-redux";
 const EmployerSignup = () => {
 
     const [fullname, setFullName] = useState("");
@@ -12,21 +10,29 @@ const EmployerSignup = () => {
     const [phone, setPhone] = useState("");
     const [location, setLocation] = useState("");
     const [password, setPassword] = useState("");
-    const backendLink = useSelector((state)=>state.prod.link)
-
     const redirect = useNavigate();
+    const backendLink = useSelector((state) => state.prod.link);
 
     const registerEmployer = async (e) => {
         e.preventDefault();
         try {
             const employerData = { fullname, email, phone, location, password };
 
-            const response = await axios.post(`${backendLink}/api/v1/employer/register`, employerData, {
-                withCredentials: true
-            });
+            const response = await axios.post(`${backendLink}/api/v1/employer/register`,
+                employerData,
+                {
+                    withCredentials: true
+                });
 
             redirect("/login");
             toast.success(response.data.message);
+
+            setFullName(""),
+            setEmail(""),
+            setLocation(""),
+            setPhone(""),
+            setPassword("")
+
         }
         catch (error) {
             toast.error(error.response.data.message);

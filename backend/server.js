@@ -5,45 +5,45 @@ import employerRoutes from "./routes/employer.routes.js";
 import authRoutes from "./routes/auth.routes.js";
 import jobSeekerRoutes from "./routes/jobseeker.routes.js";
 import adminRoutes from "./routes/admin.routes.js";
+import paymentRoutes from "./routes/paymemt.routes.js";
 import cors from "cors";
 import cookieParser from "cookie-parser";
 
-dotenv.config()
-//create an instance of the express application
+dotenv.config(); // allows us to process environment variables
+//create an instance of express
 const app = express();
-app.use(express.json());
-app.use(cors({
-    origin: [
-        "http://localhost:5173",
-        "https://skill-bridge-online.vercel.app/"
-    ],
-    credentials: true
-}));
 app.use(cookieParser());
+app.use(express.json());
+app.use(
+  cors({
+    origin: ["http://localhost:5173", "https://skill-bridge-murex.vercel.app/"],
+    credentials: true,
+  }),
+); 
+
 const MYPORT = process.env.PORT;
 
 //health check
-app.use("/api/v1/health", (req, res)=>{
-    res.status(200).json({
-        success: true,
-        message: "Backend working just fine"
-    });
+app.use("/api/v1/health", (req, res) => {
+  res.status(200).json({
+    success: true,
+    message: "Backend working just fine",
+  });
 });
 
-//routes to the controllers
-app.use("/api/v1/employer", employerRoutes); 
+//paths
+app.use("/api/v1/employer", employerRoutes);
 app.use("/api/v1/auth", authRoutes);
 app.use("/api/v1/jobseeker", jobSeekerRoutes);
 app.use("/api/v1/admin", adminRoutes);
-
+app.use("/api/v1/mpesa", paymentRoutes);
 
 const startServer = async () => {
+  connectDB();
 
-    connectDB();
-
-    app.listen(MYPORT, () => {
-        console.log(`Listening to request via PORT ${MYPORT}`);
-    });
-}
+  app.listen(MYPORT, () => {
+    console.log(`Listening to request via PORT ${MYPORT}`);
+  });
+};
 
 startServer();

@@ -1,49 +1,38 @@
 import { useState } from "react";
-import { useSelector } from "react-redux";
-import axios from "axios";
 import toast from "react-hot-toast";
+import { useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
+import axios from "axios";
 
 const JobPost = () => {
 
-    const [jobTitle, setTitle] = useState("");
+    const [jobTitle, setJobTitle] = useState("");
     const [location, setLocation] = useState("");
     const [employmentType, setType] = useState("");
-    const [jobDescription, setDescription] = useState("");
+    const [jobDescription, setDecription] = useState("");
     const [jobRequirements, setRequirements] = useState("");
     const [experience, setExperience] = useState("");
-    const [deadline, setDeadline] = useState("");
-    const redirect = useNavigate();
-
+    const [deadline, setDeadline] = useState();
     const [loading, setLoading] = useState(false);
 
-    const backendUrl = useSelector((state) => state.prod.link);
+    const backendLink = useSelector((state) => state.prod.link);
+    const redirect = useNavigate();
 
-
-    //create job
     const createJob = async (e) => {
         e.preventDefault();
-        const jobData = { jobTitle, location, employmentType, jobDescription, jobRequirements, experience, deadline };
+        const jobDetails = { jobTitle, location, employmentType, jobDescription, jobRequirements, experience, deadline };
         try {
             setLoading(true);
-            const response = await axios.post(`${backendUrl}/api/v1/employer/post-jobs`, jobData, {
+            const response = await axios.post(`${backendLink}/api/v1/employer/post-job`, jobDetails, {
                 withCredentials: true
             });
 
-            toast.success(response?.data.message);
-
-            redirect("/employer/jobs");
-
-            setTitle(""),
-                setLocation(""),
-                setType(""),
-                setDescription(""),
-                setRequirements(""),
-                setExperience(""),
-                setDeadline("")
+            redirect("/employer/jobs")
+            toast.success(response.data.message);
         }
         catch (error) {
-            toast.error(error.response?.data.message)
+            //console.log(error.response)
+            toast.error(error.response.data?.message);
             setLoading(false);
         }
         finally {
@@ -69,7 +58,7 @@ const JobPost = () => {
                             className="form-control"
                             placeholder="e.g. Frontend Developer"
                             value={jobTitle}
-                            onChange={(e) => setTitle(e.target.value)}
+                            onChange={(e) => setJobTitle(e.target.value)}
                         />
                     </div>
 
@@ -107,7 +96,7 @@ const JobPost = () => {
                             rows="4"
                             placeholder="Describe the role and responsibilities..."
                             value={jobDescription}
-                            onChange={(e) => setDescription(e.target.value)}
+                            onChange={(e) => setDecription(e.target.value)}
                         ></textarea>
                     </div>
 
@@ -160,11 +149,11 @@ const JobPost = () => {
                         ) : (
                             <button
                                 type="submit"
-                                disabled
+                                dsiabled
                                 className="btn text-white px-4"
-                                style={{ backgroundColor: "#74061e" }}
+                                style={{ backgroundColor: "#d0e418" }}
                             >
-                                Publishing Job . . .
+                                Publishing Job  . . .
                             </button>
                         )
                     }

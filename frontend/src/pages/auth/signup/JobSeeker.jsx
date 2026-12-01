@@ -1,9 +1,9 @@
 
-import { Link, useNavigate } from "react-router-dom";
-import { useState } from "react";
 import axios from "axios";
+import { useState } from "react";
 import toast from "react-hot-toast";
 import { useSelector } from "react-redux";
+import { Link, useNavigate } from "react-router-dom";
 
 const JobSeeker = () => {
 
@@ -12,25 +12,24 @@ const JobSeeker = () => {
     const [phone, setPhone] = useState("");
     const [password, setPassword] = useState("");
     const redirect = useNavigate();
-    const backendLink = useSelector((state)=>state.prod.link)
+    const backendLink = useSelector((state) => state.prod.link);
 
-    const registerUser = async(e)=>{
+    const registerJobSeeker = async(e)=>{
         e.preventDefault();
         try
         {
-           const userData = { fullname, email, phone, password } ;
+            const userData = { fullname, email, phone, password };
+            const response = await axios.post(`${backendLink}/api/v1/jobseeker/register`, userData, {
+                withCredentials: true
+            });
 
-           const response = await axios.post(`${backendLink}/api/v1/jobseeker/register`, userData, {
-            withCredentials: true
-           });
-
-           redirect("/login");
-           toast.success(response.data.message);
-
+            redirect("/login");
+            toast.success(response.data.message);
+            
         }
         catch(error)
         {
-            toast.error(error.response.data.message)
+            toast.error(error.response.data.message);
         }
     }
 
@@ -75,7 +74,7 @@ const JobSeeker = () => {
                                     </p>
                                 </div>
 
-                                <form onSubmit={registerUser}>
+                                <form onSubmit={registerJobSeeker}>
 
                                     {/* Full Name */}
                                     <div className="mb-3">

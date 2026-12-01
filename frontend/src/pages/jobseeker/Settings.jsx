@@ -1,48 +1,42 @@
-
 import { useState } from "react";
 import { FaUserCircle, FaCamera } from "react-icons/fa";
-import axios from "axios";
 import toast from "react-hot-toast";
+import axios from "axios";
 import { useSelector } from "react-redux";
 
 const SeekerSettings = () => {
 
     const [preview, setPreview] = useState("");
     const [avatar, setAvatar] = useState("");
-    const [loading, setLoading] = useState(false);
     const backendLink = useSelector((state) => state.prod.link);
     const userData = useSelector((state) => state.auth.user);
+    const [loading, setLoading] = useState(false);
 
-    //handle preview of images
-    const handleAvatar = (e) => {
-        const file = e.target.files[0]; //select the first image the user picks
-        if (!file) return; //not selecting any image
+
+    const handlePreview = (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
         setAvatar(file);
         setPreview(URL.createObjectURL(file));
     }
 
-    //change the avatar
-    const changeAvatar = async () => {
-
+    const handleAvatar = async () => {
         const imageUpload = new FormData();
-        imageUpload.append("profile", avatar);
 
+        imageUpload.append("image", avatar);
         try {
             setLoading(true);
             const response = await axios.patch(`${backendLink}/api/v1/auth/change-avatar`, imageUpload, {
                 withCredentials: true
             });
-
-            toast.success(response.data.message);
-        }
-        catch (error) {
+            toast.success(response?.data.message);
+        } catch (error) {
+            toast.error(error.response?.data.message);
             setLoading(false);
-            toast.error(error.response.data.message)
         }
         finally {
             setLoading(false);
         }
-
     }
 
     return (
@@ -55,10 +49,10 @@ const SeekerSettings = () => {
                 </p>
             </div>
 
-            {/* Profile Picture */}
+            {/* Company Logo */}
             <div className="card shadow-sm border-0 p-4 mb-4">
 
-                <h5 className="fw-semibold mb-3">Profile Picture</h5>
+                <h5 className="fw-semibold mb-3">Company Logo</h5>
 
                 <div className="d-flex align-items-center gap-4 flex-wrap">
 
@@ -78,29 +72,28 @@ const SeekerSettings = () => {
                                 className="w-100 h-100 d-flex align-items-center justify-content-center"
                                 style={{ cursor: "pointer" }}
                             >
-
-                                {preview ? (
-                                    <img
-                                        src={preview}
-                                        alt="Selected avatar preview"
-                                        className="w-100 h-100"
-                                        style={{ objectFit: "cover" }}
-                                    />
-                                ) : userData?.avatar ? (
-                                    <img
-                                        src={userData.avatar}
-                                        alt="Current user avatar"
-                                        className="w-100 h-100"
-                                        style={{ objectFit: "cover" }}
-                                    />
-                                ) : (
-                                    <FaUserCircle
-                                        size={100}
-                                        className="text-secondary"
-                                    />
-                                )}
-
-
+                                {
+                                    preview ? (
+                                        <img
+                                            src={preview}
+                                            className="w-100 h-100"
+                                            style={{ objectFit: "cover" }}
+                                        />
+                                    ) : userData.avatar ? (
+                                        <img
+                                            src={userData?.avatar}
+                                            className="w-100 h-100"
+                                            style={{
+                                                objectFit: "cover"
+                                            }}
+                                        />
+                                    ) : (
+                                        <FaUserCircle
+                                            size={100}
+                                            className="text-secondary"
+                                        />
+                                    )
+                                }
                             </label>
                         </div>
 
@@ -109,18 +102,18 @@ const SeekerSettings = () => {
                             id="profileFile"
                             className="d-none"
                             accept="image/*"
-                            onChange={handleAvatar}
+                            onChange={handlePreview}
                         />
 
                         {
                             !loading ? (
                                 <button
-                                    onClick={changeAvatar}
+                                    onClick={handleAvatar}
                                     type="button"
                                     className="btn btn-primary btn-sm mt-3"
                                 >
                                     <FaCamera className="me-2" />
-                                    Change Avataar
+                                    Change Avatar
                                 </button>
                             ) : (
                                 <button
@@ -129,7 +122,7 @@ const SeekerSettings = () => {
                                     className="btn btn-warning btn-sm mt-3"
                                 >
                                     <FaCamera className="me-2" />
-                                    Changing Avatar . . .
+                                    Uploading Image . . .
                                 </button>
                             )
                         }
@@ -142,11 +135,11 @@ const SeekerSettings = () => {
                         <div className="p-3 rounded-3 bg-light border">
 
                             <h5 className="mb-1 fw-bold">
-                                Profile Picture
+                                Company Logo
                             </h5>
 
                             <p className="text-muted small mb-2">
-                                Upload a Profile Picture to help jobseekers
+                                Upload a Company Logo to help employers
                                 recognize you.
                             </p>
 

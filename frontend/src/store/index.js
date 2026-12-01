@@ -5,10 +5,8 @@ import authReducer from "./auth.js";
 const store = configureStore({
     reducer: {
         prod: prodReducer,
-        auth: authReducer
+        auth: authReducer,
     }
 });
 
 export default store;
-
-

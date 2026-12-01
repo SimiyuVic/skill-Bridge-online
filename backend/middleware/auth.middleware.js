@@ -1,34 +1,34 @@
 import jwt from "jsonwebtoken";
-import User from "../models/user.model.js"
+import User from "../models/user.model.js";
 
 export const authMiddleware = {
     verifyToken: async (req, res, next) => {
-        const token = req.cookies.skillBridgeOnline;
+        const token = req.cookies.sBridge;
         if (!token) {
             return res.status(401).json({
                 success: false,
-                message: "Login session expired"
+                message: "You have to be logged in First"
             });
         }
         try {
-            //extract user id from token
+            //get user details from tojken
             const decoded = jwt.verify(token, process.env.JWT_SECRET);
-            //find the user as per the id in the decoded token
+            //find user details as per the info in decoded const
             const user = await User.findById(decoded.userId);
 
             if (!user) {
                 return res.status(404).json({
                     success: false,
-                    message: "No user found"
-                });
+                    message: "User not found",
+                })
             }
 
-            //make the user data available to all other controllers
+            //make user details available to all oyther controllers
             req.user = user;
             next();
+
         }
         catch (error) {
-            //console.log(error);
             return res.status(500).json({
                 success: false,
                 message: "Something went wrong"
@@ -40,7 +40,7 @@ export const authMiddleware = {
             if (req.user.role !== role) {
                 return res.status(403).json({
                     success: false,
-                    message: "Unauthorised Operation"
+                    message: "Unauthorised Permission"
                 });
             }
             next();

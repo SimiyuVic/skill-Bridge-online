@@ -1,3 +1,4 @@
+//Make connection to the database.
 import mongoose from "mongoose";
 
 export const connectDB = async()=>{
@@ -7,14 +8,14 @@ export const connectDB = async()=>{
 
         if(connection)
         {
-            console.log("Connected to the Database!");
+            console.log("Connected successfully");
         }
-
     }
     catch(error)
     {
-        console.log("Failed to Connect");
+        console.log("Failed to connect");
         console.log(error);
         process.exit(1);
     }
 }
+

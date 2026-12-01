@@ -1,9 +1,11 @@
 import express from "express";
-import { registerJobSeeker } from "../controller/jobseeker.controller.js";
-
+import { createJobSeeker, fetchAllJobs } from "../controllers/jobseeker.controller.js";
 
 const router = express.Router();
-//register
-router.post("/register", registerJobSeeker);
+
+router.post("/register", createJobSeeker);
+//router.post("/skills")
+
+router.get("/all-jobs", fetchAllJobs);
 
 export default router;
