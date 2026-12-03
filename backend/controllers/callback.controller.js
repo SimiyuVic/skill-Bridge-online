@@ -30,6 +30,8 @@ export const handlePaymentCallback = async (req, res) => {
       CallbackMetadata
     } = callback;
 
+    console.log(callback);
+
     // Find the payment record associated with the received CheckoutRequestID.
     const payment = await Payment.findOne({
       checkoutRequestId: CheckoutRequestID

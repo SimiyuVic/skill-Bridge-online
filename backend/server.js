@@ -13,7 +13,7 @@ import cookieParser from "cookie-parser";
 dotenv.config(); // allows us to process environment variables
 //create an instance of express
 const app = express();
-app.use(cookieParser());
+app.use(cookieParser()); 
 app.use(express.json());
 app.use(
   cors({

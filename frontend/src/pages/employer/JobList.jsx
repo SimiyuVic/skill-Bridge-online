@@ -20,6 +20,8 @@ const JobList = () => {
 
     const [jobs, setJobs] = useState(null);
     const [loading, setLoading] = useState(true);
+    const phoneNumber = userData?.phone;
+    //console.log(phone)
 
     useEffect(() => {
         const fetchJobs = async () => {
@@ -46,9 +48,15 @@ const JobList = () => {
 
     // Pay for a job
     const payJob = async (jobId) => {
+
+        const paymentDetails = { jobId, phoneNumber };
+
         try {
-            console.log("Job ID:", jobId);
-            //console.log("Employer Phone:", userData?.phone);
+            const response = await axios.post(`${backendLink}/api/v1/mpesa/stk-push`, paymentDetails, {
+                withCredentials: true
+            });
+
+            toast.success(response?.data.message);
 
         } catch (error) {
             toast.error("Something went wrong");
@@ -281,12 +289,24 @@ const JobList = () => {
 
                                             <div className="d-flex flex-column align-items-lg-end gap-2">
 
-                                                {job.paymentStatus === "unpaid" ? (
+                                                {job.paymentStatus === "unpaid" || job.paymentStatus === "pending" ? (
 
                                                     <>
                                                         <button
                                                             className="btn btn-primary px-4 py-2 fw-semibold"
-                                                            onClick={() => payJob(job._id)}
+                                                            onClick={
+                                                                () => {
+                                                                    {
+                                                                        const confirmPaymentt = window.confirm(
+                                                                            "Do you wish to pay for this Job?"
+                                                                        );
+
+                                                                        if (confirmPaymentt) {
+                                                                            payJob(job._id)
+                                                                        }
+                                                                    }
+                                                                }
+                                                            }
                                                         >
                                                             <FaMoneyBillWave className="me-2" />
                                                             Pay & Publish
